@@ -35,7 +35,23 @@ export default function AdminNotifications() {
       if (form.audience === "year") { payload.year = form.year; payload.department = form.department; }
       if (form.audience === "section") { payload.section = form.section; payload.year = form.year; payload.department = form.department; }
       if (form.audience === "individual") payload.student_id = form.student_id;
+      // Save notification in database
       await callEdgeFunction("admin-ops", payload);
+      // Send Firebase Push Notification
+      await supabase.functions.invoke("send-push", {
+        body: {
+          title: form.title,
+          body: form.body,
+          audience: form.audience,
+          data: {
+            audience: form.audience,
+            department: form.department,
+            year: form.year,
+            section: form.section,
+            student_id: form.student_id,
+          },
+        },
+      });
       setSuccess("Notification sent successfully.");
       setForm({ title: "", body: "", audience: "college", department: "", year: "", section: "", student_id: "" });
       const { data } = await supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(50);

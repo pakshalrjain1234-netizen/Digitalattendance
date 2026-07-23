@@ -1,4 +1,5 @@
 import { useState, FormEvent } from "react";
+import { getAndStoreFcmToken } from "../lib/fcmToken";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { GraduationCap, Shield, Mail, Lock, Hash, ArrowRight, AlertCircle, Loader2, CalendarCheck, MapPin, QrCode } from "lucide-react";
@@ -38,8 +39,26 @@ export default function Login() {
         if (!loginEmail || !password) throw new Error("Email and password are required");
         const { error: signInError } = await supabase.auth.signInWithPassword({ email: loginEmail, password });
         if (signInError) throw new Error(signInError.message);
-        await refreshProfile();
-        navigate("/student");
+        await refreshProfile(); 
+        const {
+          data: { user },
+          } = await supabase.auth.getUser();
+          if (user) {
+            const { data: student } = await supabase
+            .from("students")
+            .select("id")
+            .eq("auth_user_id", user.id)
+            .single();
+
+          if (student) {
+            await getAndStoreFcmToken(student.id);
+            } 
+          else {
+            console.error("Student record not found.");
+            }
+}
+
+navigate("/student");
       } else {
         if (!email || !password) throw new Error("Admin email and password are required");
         const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
