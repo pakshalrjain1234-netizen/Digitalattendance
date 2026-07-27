@@ -14,18 +14,10 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
+// Don't call showNotification() here.
+// Firebase already displays notification payloads automatically.
 messaging.onBackgroundMessage((payload) => {
-  console.log("[firebase-messaging-sw.js] Background Message", payload);
-
-  self.registration.showNotification(
-    payload.notification?.title || "DigiAttend",
-    {
-      body: payload.notification?.body || "",
-      icon: "/icon-192.png",
-      badge: "/badge-72.png",
-      data: payload.data || {},
-    }
-  );
+  console.log("[FCM Background]", payload);
 });
 
 self.addEventListener("notificationclick", (event) => {
